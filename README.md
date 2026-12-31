@@ -100,7 +100,7 @@ Config: `~/.config/spatha-app/` (`macros.json`, `browser`, optional `pwa-id`).
 
 Tray icon with the battery percentage:
 
-![Tray icon](docs/screenshots/tray-panel.png)
+![Tray icon](docs/screenshots/tray.png)
 
 Right-click menu:
 
@@ -146,10 +146,9 @@ Dock:
 
 ![Dock](docs/screenshots/dock.png)
 
-The public files contain original schematic drawings for the mouse, dock,
-calibration, and pad picker. ASUS / Gear Link product photos and graphics are
-not part of this repository. The settings themselves do not depend on these
-drawings.
+The mouse pictures are original contour sketches of the Spatha X, drawn for
+this repository. Dock, calibration, and pad pictures are sketches as well.
+ASUS / Gear Link product photos and graphics are not part of this repository.
 
 ## Layout
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.1 — 2026-12-31
+
+### Changed
+- Mouse pictures are contour sketches of the Spatha X instead of generic shapes.
+- README tray pictures show only the battery icon and the right-click menu.
+
 ## v1.1.0 — 2026-12-31
 
 ### Added
