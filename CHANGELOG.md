@@ -5,6 +5,7 @@
 ### Changed
 - Mouse pictures are contour sketches of the Spatha X instead of generic shapes.
 - README tray pictures show only the battery icon and the right-click menu.
+- The browser-choice screenshot is cropped to the dialog window.
 
 ## v1.1.0 — 2026-12-31
 
