@@ -1,96 +1,111 @@
 # Spatha X 65K (Linux / KDE)
 
-Lokale Linux-App für die **ASUS ROG Spatha X 65K**. Sie liest und schreibt die Einstellungen der Maus direkt über HID und zeigt Akku, DPI und ein Tray-Menü in Plasma.
+Local Linux app for the **ASUS ROG Spatha X 65K**. It reads and writes the mouse
+settings over HID and shows battery, DPI, and a Plasma tray menu.
 
-> ## 100% KI-generiert
+> ## 100% AI-generated
 >
-> Entwicklung, Umsetzung, Protokollarbeit und diese Dokumentation wurden vollständig von einer KI (Cursor Agent) erstellt. Handgeschriebener Anwendungscode gibt es nicht — nur Anforderungen, Tests und Rückmeldungen von **Morida**. Bitte das Projekt entsprechend behandeln (Review, Sicherheit, Support).
+> **Development, implementation, protocol work, and this documentation were
+> created entirely by an AI (Cursor Agent).** There is no hand-written application
+> code — only requirements, testing, and feedback by **Morida**. Please treat the
+> project accordingly (review, security, support).
 
 <details>
 <summary>Deutsch (Kurzfassung)</summary>
 
-Nachbau für die Spatha X 65K unter Linux: lokale Einstellungsseite, Tray mit Rechtsklick-Menü, DPI-Anzeige. Gear Link von Asus ist offiziell nur für Windows und macOS gedacht. Vollständig KI-generiert (Cursor Agent), Feedback durch Morida.
+Nachbau für die Spatha X 65K unter Linux: lokale Einstellungsseite, Tray mit
+Rechtsklick-Menü, DPI-Anzeige. Gear Link von Asus ist offiziell nur für Windows
+und macOS gedacht. Vollständig KI-generiert (Cursor Agent), Feedback durch Morida.
 
 </details>
 
-## Warum dieser Nachbau existiert
+## Why this rebuild exists
 
-Asus Gear Link ist die offizielle Oberfläche für diese Maus. Die Gear-Link-FAQ vom 12.11.2026 nennt als Systeme nur Windows 10, Windows 11 und macOS. Gear Link Companion ist ein Windows-Setup. Die Produktseite der Spatha X 65K listet als System nur Windows 10 und 11. Eine öffentliche Linux-Version von Asus gibt es nicht.
+ASUS Gear Link is the official settings app for this mouse. The Gear Link FAQ
+dated 12 November 2026 lists only Windows 10, Windows 11, and macOS. Gear Link
+Companion is a Windows `setup.exe`. The Spatha X 65K product page lists Windows
+10 and 11. ASUS does not ship a public Linux version.
 
-Gear Link ist außerdem eine Web-App für Chromium-Browser. Dieser Nachbau läuft lokal:
+Gear Link is also a Chromium web app. This rebuild runs locally:
 
-- Die Einstellungen liegen unter `http://127.0.0.1:8765/` und öffnen sich in Firefox, als Firefox-PWA oder in einem anderen Browser.
-- Alle Bereiche der Oberfläche sind lokal da: Tasten, SpeedShift, Leistung, Beleuchtung, Kalibrierung, Energie, Dock.
-- Das Tray zeigt den Akkustand. Linksklick öffnet die App. Rechtsklick öffnet das Menü mit Einstellungen, Aktualisieren, Fenster schließen und Beenden.
-- Eine kurze DPI-Anzeige erscheint bei einem DPI-Wechsel.
-- Makros und Tastenhelfer laufen lokal auf dem Rechner.
+- Settings live at `http://127.0.0.1:8765/` and open in Firefox, as a Firefox
+  PWA, or in another browser.
+- Every settings area is local: buttons, SpeedShift, performance, lighting,
+  calibration, power, dock.
+- The tray shows the battery level. Left-click opens the app. Right-click opens
+  the menu with settings, refresh, close window, and quit.
+- A short DPI overlay appears when the DPI changes.
+- Macros and button helpers run locally on the machine.
 
 ## Features
 
-- HID-Zugriff auf `0b05:1de0` (Funk/Dock; die Regel hält auch die verdrahteten IDs bereit)
-- Lokale Einstellungs-App: Tastenzuweisung, Leistung, Beleuchtung, Kalibrierung, Energie, Dock
-- Restzeit-Schätzung und Akkustand
-- Tray mit Prozentzahl auf dem Symbol
-- Rechtsklick-Menü: Einstellungen öffnen, Jetzt aktualisieren, Fenster schließen, Beenden
-- DPI-OSD unten rechts
-- Lokale Makros
-- systemd-User-Dienste, Desktop-Starter, udev-Regel
+- HID access to `0b05:1de0` (wireless/dock; the udev rule also keeps the wired IDs ready)
+- Local settings app: button assignment, performance, lighting, calibration, power, dock
+- Remaining-time estimate and battery level
+- Tray icon with the percentage on the symbol
+- Right-click menu: open settings, refresh now, close window, quit
+- DPI overlay in the bottom-right corner
+- Local macros
+- systemd user services, desktop launchers, udev rule
 
 ## Requirements
 
-- Linux mit KDE Plasma / einem StatusNotifier-Host
+- Linux with KDE Plasma / a StatusNotifier host
 - Python 3.11+, PyQt6, python-evdev
-- Für die DPI-Anzeige: Qt 6 QML und KDE LayerShell
-- Firefox; optional `firefoxpwa` für das App-Fenster
-- `curl` für den Starthelfer
-- udev `uaccess` für hidraw und die Maus-Events (siehe `packaging/`)
+- For the DPI overlay: Qt 6 QML and KDE LayerShell
+- Firefox; optional `firefoxpwa` for the app window
+- `curl` for the launcher helper
+- udev `uaccess` for hidraw and the mouse events (see `packaging/`)
 
 ## Installation
 
 ```bash
 git clone https://github.com/MoridaDE/spatha-x-65k.git
 cd spatha-x-65k
-pip install --user -r requirements.txt   # oder Distro-Pakete: python-pyqt6, python-evdev
+pip install --user -r requirements.txt   # or distro packages: python-pyqt6, python-evdev
 ./install.sh
 sudo cp packaging/72-spatha-x-65k.rules /etc/udev/rules.d/
 sudo udevadm control --reload && sudo udevadm trigger
 ```
 
-Danach die Maus neu anstecken.
+Then unplug and plug the mouse back in.
 
 ```bash
 systemctl --user status spatha-app.service spatha-battery-tray.service
 spatha-open
 ```
 
-Die App liegt dann unter `http://127.0.0.1:8765/`.
+The app is then at `http://127.0.0.1:8765/`.
 
 ## Usage
 
-| Aktion | Ergebnis |
+| Action | Result |
 |---|---|
-| Linksklick auf das Tray | Einstellungen öffnen |
-| Rechtsklick auf das Tray | Menü mit Einstellungen, Aktualisieren, Fenster schließen, Beenden |
-| DPI-Taste an der Maus | kurze DPI-Anzeige |
-| `spatha-ctl` | Einstellungen auf der Kommandozeile lesen |
+| Left-click the tray | Open settings |
+| Right-click the tray | Menu with settings, refresh, close window, quit |
+| DPI button on the mouse | Short DPI overlay |
+| `spatha-ctl` | Read settings on the command line |
 
-Konfiguration: `~/.config/spatha-app/` (`macros.json`, optional `pwa-id`).
+Config: `~/.config/spatha-app/` (`macros.json`, optional `pwa-id`).
 
-## Bilder
+## Images
 
-Die öffentlichen Dateien enthalten eigene Schemazeichnungen für Maus, Dock, Kalibrierung und Pad-Auswahl. Produktfotos und Grafiken von Asus bzw. Gear Link sind nicht Teil dieses Repositories. Die Einstellungen selbst hängen nicht an diesen Zeichnungen.
+The public files contain original schematic drawings for the mouse, dock,
+calibration, and pad picker. ASUS / Gear Link product photos and graphics are
+not part of this repository. The settings themselves do not depend on these
+drawings.
 
 ## Layout
 
 ```
-src/backend.py          HID-Status und Einstellungen für die lokale App
-src/server.py           lokaler Server auf 127.0.0.1:8765
-src/tray.py             Plasma-Tray und Rechtsklick-Menü
-src/spatha-ctl          HID-Werkzeug
-src/spatha-hotkeys      Tastenhelfer und Makros
-src/spatha-dpi-osd      DPI-Anzeige
-src/osd.qml             Overlay für die DPI-Anzeige
-web/                    lokale Oberfläche
+src/backend.py          HID status and settings for the local app
+src/server.py           local server on 127.0.0.1:8765
+src/tray.py             Plasma tray and right-click menu
+src/spatha-ctl          HID tool
+src/spatha-hotkeys      button helpers and macros
+src/spatha-dpi-osd      DPI overlay
+src/osd.qml             overlay for the DPI display
+web/                    local UI
 packaging/              udev, systemd --user, .desktop
 install.sh
 ```
@@ -102,8 +117,10 @@ install.sh
 
 ## License
 
-MIT — siehe `LICENSE`.
+MIT — see `LICENSE`.
 
 ## Disclaimer
 
-Keine offizielle Asus-Software. Asus, ROG, Spatha und Gear Link sind Marken der jeweiligen Inhaber. HID-Verhalten kann sich mit der Firmware ändern. Nutzung auf eigene Gefahr. Dieses Projekt flasht keine Firmware.
+Not official ASUS software. ASUS, ROG, Spatha, and Gear Link are trademarks of
+their respective owners. HID behaviour may change with firmware. Use at your
+own risk. This project does not flash firmware.

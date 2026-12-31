@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Spatha X 65K
-Comment=Akkustand, DPI und Einstellungen der Spatha
+Comment=Battery, DPI, and settings for the Spatha X 65K
 Exec=spatha-battery-tray
 Icon=spatha-app
 Terminal=false

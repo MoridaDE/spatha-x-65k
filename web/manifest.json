@@ -1,7 +1,7 @@
 {
   "name": "ROG Spatha X 65K",
   "short_name": "Spatha",
-  "description": "Einstellungen für die ASUS ROG Spatha X 65K",
+  "description": "Settings for the ASUS ROG Spatha X 65K",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

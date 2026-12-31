@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Spatha
-Comment=Einstellungen für die ASUS ROG Spatha X 65K
+Comment=Settings for the ASUS ROG Spatha X 65K
 Exec=spatha-open
 Icon=spatha-app
 Terminal=false
