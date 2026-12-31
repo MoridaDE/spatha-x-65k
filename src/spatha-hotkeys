@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Spatha helpers for the old G502 layout: DPI shift, Discord mute, rapid click."""
+
+from __future__ import annotations
+
+import select
+import sys
+import threading
+import time
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+
+from evdev import InputDevice, UInput, ecodes, list_devices
+
+spatha_ctl = SourceFileLoader("spatha_ctl", str(Path.home() / ".local/bin/spatha-ctl")).load_module()
+
+MOUSE_NAME = "ROG SPATHA X 65K"
+SHIFT_KEY = ecodes.KEY_F20
+MUTE_KEY = ecodes.KEY_F22
+RAPID_KEY = ecodes.KEY_F24
+COMBO = (ecodes.KEY_LEFTCTRL, ecodes.KEY_LEFTALT, ecodes.KEY_LEFTSHIFT, ecodes.KEY_M)
+DELAY_S = 0.025
+HOLD_S = 0.18
+RESCAN_S = 1.5
+SHIFT_FLAG = Path.home() / ".cache/spatha-shift"
+MACRO_PATH = Path.home() / ".config/spatha-app/macros.json"
+MACRO_KEYS = (
+    ecodes.KEY_F13,
+    ecodes.KEY_F14,
+    ecodes.KEY_F15,
+    ecodes.KEY_F16,
+    ecodes.KEY_F17,
+    ecodes.KEY_F18,
+)
+MACRO_MODS = {
+    "ctrl": ecodes.KEY_LEFTCTRL,
+    "shift": ecodes.KEY_LEFTSHIFT,
+    "alt": ecodes.KEY_LEFTALT,
+    "super": ecodes.KEY_LEFTMETA,
+}
+MACRO_NAMES = {
+    **{chr(ord("a") + i): getattr(ecodes, f"KEY_{chr(ord('A') + i)}") for i in range(26)},
+    **{str(i): getattr(ecodes, f"KEY_{i}") for i in range(10)},
+    **{f"f{i}": getattr(ecodes, f"KEY_F{i}") for i in range(1, 13)},
+    "enter": ecodes.KEY_ENTER,
+    "esc": ecodes.KEY_ESC,
+    "tab": ecodes.KEY_TAB,
+    "space": ecodes.KEY_SPACE,
+    "backspace": ecodes.KEY_BACKSPACE,
+    "delete": ecodes.KEY_DELETE,
+    "left": ecodes.KEY_LEFT,
+    "right": ecodes.KEY_RIGHT,
+    "up": ecodes.KEY_UP,
+    "down": ecodes.KEY_DOWN,
+}
+
+
+class RapidClicker:
+    def __init__(self, ui: UInput) -> None:
+        self.ui = ui
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._lock = threading.Lock()
+
+    @property
+    def running(self) -> bool:
+        with self._lock:
+            return self._thread is not None and self._thread.is_alive()
+
+    def start(self) -> None:
+        with self._lock:
+            if self._thread is not None and self._thread.is_alive():
+                return
+            self._stop.clear()
+            self._thread = threading.Thread(target=self._loop, daemon=True)
+            self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        with self._lock:
+            thread = self._thread
+        if thread is not None:
+            thread.join(timeout=0.5)
+        with self._lock:
+            self._thread = None
+
+    def toggle(self) -> None:
+        if self.running:
+            self.stop()
+            print("spatha-hotkeys: rapid off", flush=True)
+        else:
+            self.start()
+            print("spatha-hotkeys: rapid on", flush=True)
+
+    def _loop(self) -> None:
+        while not self._stop.is_set():
+            self.ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, 1)
+            self.ui.syn()
+            if self._stop.wait(DELAY_S):
+                self.ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, 0)
+                self.ui.syn()
+                break
+            self.ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, 0)
+            self.ui.syn()
+            self._stop.wait(DELAY_S)
+
+
+def open_keyboards() -> list[InputDevice]:
+    found: list[InputDevice] = []
+    for path in list_devices():
+        try:
+            device = InputDevice(path)
+        except OSError:
+            continue
+        if MOUSE_NAME in device.name and "Keyboard" in device.name:
+            found.append(device)
+        else:
+            try:
+                device.close()
+            except OSError:
+                pass
+    return found
+
+
+def close_devices(devices: list[InputDevice]) -> None:
+    for device in devices:
+        try:
+            device.close()
+        except OSError:
+            pass
+
+
+def load_macros() -> list[dict]:
+    try:
+        import json
+
+        raw = json.loads(MACRO_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    items = raw.get("macros", []) if isinstance(raw, dict) else []
+    return items if isinstance(items, list) else []
+
+
+def play_macro(ui: UInput, index: int) -> None:
+    macros = load_macros()
+    if index < 0 or index >= len(macros):
+        return
+    for line in macros[index].get("lines") or []:
+        text = str(line).strip().lower()
+        if not text:
+            continue
+        if text.startswith("wait ") or text.startswith("warte "):
+            try:
+                time.sleep(max(0, min(5000, int(text.split(None, 1)[1]))) / 1000)
+            except (IndexError, ValueError):
+                continue
+            continue
+        parts = [part for part in text.replace(" ", "").split("+") if part]
+        if not parts:
+            continue
+        mods = [MACRO_MODS[part] for part in parts[:-1] if part in MACRO_MODS]
+        key = MACRO_NAMES.get(parts[-1])
+        if key is None:
+            continue
+        for mod in mods:
+            ui.write(ecodes.EV_KEY, mod, 1)
+            ui.syn()
+        ui.write(ecodes.EV_KEY, key, 1)
+        ui.syn()
+        time.sleep(0.012)
+        ui.write(ecodes.EV_KEY, key, 0)
+        ui.syn()
+        for mod in reversed(mods):
+            ui.write(ecodes.EV_KEY, mod, 0)
+            ui.syn()
+        time.sleep(0.012)
+
+
+def send_combo(ui: UInput) -> None:
+    for code in COMBO:
+        ui.write(ecodes.EV_KEY, code, 1)
+        ui.syn()
+        time.sleep(0.012)
+    for code in reversed(COMBO):
+        ui.write(ecodes.EV_KEY, code, 0)
+        ui.syn()
+        time.sleep(0.012)
+
+
+def active_stage() -> int:
+    mouse = spatha_ctl.Spatha()
+    try:
+        profile = mouse.read_profile()
+        stage = profile[12]
+        if 1 <= stage <= 4:
+            return stage - 1
+        return 2
+    finally:
+        mouse.close()
+
+
+def lowest_stage() -> int:
+    mouse = spatha_ctl.Spatha()
+    try:
+        stages = mouse.read_dpi()
+        if not stages:
+            return 0
+        return min(range(len(stages)), key=lambda index: stages[index])
+    finally:
+        mouse.close()
+
+
+def set_stage(stage: int) -> None:
+    mouse = spatha_ctl.Spatha()
+    try:
+        mouse.set_active_stage(stage)
+    finally:
+        mouse.close()
+
+
+def main() -> int:
+    keys = UInput(
+        {ecodes.EV_KEY: sorted(set(COMBO) | set(MACRO_MODS.values()) | set(MACRO_NAMES.values()))},
+        name="Spatha Discord mute helper",
+        vendor=0x0B05,
+        product=0x1DE0,
+    )
+    clicks = UInput(
+        {
+            ecodes.EV_KEY: [ecodes.BTN_LEFT, ecodes.BTN_RIGHT, ecodes.BTN_MIDDLE],
+            ecodes.EV_REL: [ecodes.REL_X, ecodes.REL_Y, ecodes.REL_WHEEL],
+        },
+        name="Spatha click helper",
+        vendor=0x0B05,
+        product=0x1DE0,
+    )
+    clicker = RapidClicker(clicks)
+    print("spatha-hotkeys: uinput ready", flush=True)
+
+    pressed_at: float | None = None
+    hold_mode = False
+    hold_timer: threading.Timer | None = None
+    saved_stage = 2
+    shift_held = False
+
+    def arm_hold() -> None:
+        nonlocal hold_mode
+        if pressed_at is None:
+            return
+        hold_mode = True
+        if not clicker.running:
+            clicker.start()
+            print("spatha-hotkeys: rapid hold on", flush=True)
+
+    def handle_rapid(value: int) -> None:
+        nonlocal pressed_at, hold_mode, hold_timer
+        if value == 1:
+            pressed_at = time.monotonic()
+            hold_mode = False
+            if hold_timer is not None:
+                hold_timer.cancel()
+            hold_timer = threading.Timer(HOLD_S, arm_hold)
+            hold_timer.daemon = True
+            hold_timer.start()
+        elif value == 0 and pressed_at is not None:
+            if hold_timer is not None:
+                hold_timer.cancel()
+                hold_timer = None
+            duration = time.monotonic() - pressed_at
+            pressed_at = None
+            if hold_mode:
+                clicker.stop()
+                hold_mode = False
+                print("spatha-hotkeys: rapid hold off", flush=True)
+            elif duration < HOLD_S:
+                clicker.toggle()
+
+    def handle_shift(value: int) -> None:
+        nonlocal saved_stage, shift_held
+        if value == 1 and not shift_held:
+            shift_held = True
+            try:
+                saved_stage = active_stage()
+                set_stage(lowest_stage())
+                SHIFT_FLAG.write_text("1", encoding="utf-8")
+                print("spatha-hotkeys: dpi shift on", flush=True)
+            except (OSError, TimeoutError, RuntimeError) as exc:
+                print(f"spatha-hotkeys: dpi shift failed ({exc})", flush=True)
+        elif value == 0 and shift_held:
+            shift_held = False
+            try:
+                set_stage(saved_stage)
+                print("spatha-hotkeys: dpi shift off", flush=True)
+            except (OSError, TimeoutError, RuntimeError) as exc:
+                print(f"spatha-hotkeys: dpi restore failed ({exc})", flush=True)
+            try:
+                SHIFT_FLAG.unlink()
+            except OSError:
+                pass
+
+    devices: list[InputDevice] = []
+    paths: tuple[str, ...] = ()
+    try:
+        while True:
+            current = open_keyboards()
+            current_paths = tuple(sorted(d.path for d in current))
+            if current_paths != paths:
+                close_devices(devices)
+                devices = current
+                paths = current_paths
+                if devices:
+                    for device in devices:
+                        print(f"spatha-hotkeys: listening {device.path}", flush=True)
+                else:
+                    print("spatha-hotkeys: waiting for Spatha", flush=True)
+                    time.sleep(RESCAN_S)
+                    continue
+            else:
+                close_devices(current)
+
+            if not devices:
+                time.sleep(RESCAN_S)
+                continue
+
+            try:
+                readable, _, _ = select.select(devices, [], [], RESCAN_S)
+            except (OSError, ValueError):
+                close_devices(devices)
+                devices = []
+                paths = ()
+                continue
+            for device in readable:
+                try:
+                    for event in device.read():
+                        if event.type != ecodes.EV_KEY:
+                            continue
+                        if event.code == MUTE_KEY and event.value == 1:
+                            print("spatha-hotkeys: mute", flush=True)
+                            send_combo(keys)
+                        elif event.code == RAPID_KEY:
+                            handle_rapid(event.value)
+                        elif event.code == SHIFT_KEY:
+                            handle_shift(event.value)
+                        elif event.code in MACRO_KEYS and event.value == 1:
+                            slot = MACRO_KEYS.index(event.code)
+                            print(f"spatha-hotkeys: macro {slot + 1}", flush=True)
+                            play_macro(keys, slot)
+                except OSError:
+                    close_devices(devices)
+                    devices = []
+                    paths = ()
+                    break
+    finally:
+        clicker.stop()
+        close_devices(devices)
+        keys.close()
+        clicks.close()
+        try:
+            SHIFT_FLAG.unlink()
+        except OSError:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

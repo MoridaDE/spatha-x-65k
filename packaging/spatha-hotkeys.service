@@ -1,0 +1,11 @@
+[Unit]
+Description=Spatha X 65K button helpers and local macros
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/bin/spatha-hotkeys
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

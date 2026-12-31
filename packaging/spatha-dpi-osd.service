@@ -1,0 +1,13 @@
+[Unit]
+Description=Spatha X 65K DPI on-screen display
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/bin/spatha-dpi-osd
+Restart=always
+RestartSec=2
+Environment=QT_QPA_PLATFORM=wayland
+
+[Install]
+WantedBy=default.target

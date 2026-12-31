@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""Read and write onboard settings of the ASUS ROG Spatha X 65K."""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import os
+import select
+import sys
+import time
+from pathlib import Path
+
+VID = 0x0B05
+PID = 0x1DE0
+REPORT_ID = 0x03
+PACKET = 64
+LOCK_PATH = Path.home() / ".cache/spatha-hid.lock"
+
+BUTTONS = {
+    "left": 0x01F0,
+    "right": 0x01F1,
+    "middle": 0x01F2,
+    "dpi-down": 0x01F4,
+    "dpi-up": 0x01F3,
+    "dpi-cycle": 0x01E6,
+    "scroll-up": 0x01E8,
+    "scroll-down": 0x01E9,
+    "back": 0x01EA,
+    "forward": 0x01EB,
+    "sniper": 0x01EC,
+    "mute": 0x01ED,
+    "mb8": 0x01EE,
+    "mb9": 0x01EF,
+}
+
+ACTIONS = {
+    "left": 0x01F0,
+    "right": 0x01F1,
+    "middle": 0x01F2,
+    "back": 0x01E4,
+    "forward": 0x01E5,
+    "dpi-cycle": 0x01E6,
+    "sniper": 0x01E7,
+    "scroll-up": 0x01E8,
+    "scroll-down": 0x01E9,
+    "dpi-up": 0x01F3,
+    "dpi-down": 0x01F4,
+    "rapid-toggle": 0x01C0,
+    "rapid-hold": 0x01C1,
+    "mute": 0x00F4,
+    "disabled": 0x01FF,
+    "f20": 0x006F,
+    "f21": 0x0070,
+    "f22": 0x0071,
+    "f24": 0x0073,
+}
+
+DEFAULT_DPI = (1200, 3600, 7500, 13000)
+DEFAULT_ACTIVE = 2  # 7500 DPI, same as the old G502 layout
+POLLING_HZ = (125, 250, 500, 1000)
+
+
+def hidraw_path() -> str:
+    root = Path("/sys/class/hidraw")
+    for node in sorted(root.iterdir()):
+        uevent = (node / "device/uevent").read_text(errors="ignore")
+        if f"HID_ID=0003:{VID:08X}:{PID:08X}" not in uevent:
+            continue
+        desc = (node / "device/report_descriptor").read_bytes()
+        # Vendor config collection: usage page 0xFF01, report ID 3.
+        if b"\x06\x01\xff" in desc and b"\x85\x03" in desc:
+            return f"/dev/{node.name}"
+    raise FileNotFoundError("Spatha X 65K config interface not found")
+
+
+class Spatha:
+    def __init__(self) -> None:
+        self.path = hidraw_path()
+        LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+        self.lock_fd = os.open(LOCK_PATH, os.O_CREAT | os.O_RDWR, 0o644)
+        deadline = time.monotonic() + 1.5
+        while True:
+            try:
+                fcntl.flock(self.lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    os.close(self.lock_fd)
+                    raise TimeoutError("Spatha HID lock busy")
+                time.sleep(0.02)
+        try:
+            self.fd = os.open(self.path, os.O_RDWR | os.O_NONBLOCK)
+        except OSError:
+            fcntl.flock(self.lock_fd, fcntl.LOCK_UN)
+            os.close(self.lock_fd)
+            raise
+
+    def close(self) -> None:
+        if getattr(self, "fd", None) is not None:
+            os.close(self.fd)
+            self.fd = None
+        fcntl.flock(self.lock_fd, fcntl.LOCK_UN)
+        os.close(self.lock_fd)
+
+    def _drain(self) -> None:
+        while True:
+            try:
+                os.read(self.fd, PACKET)
+            except BlockingIOError:
+                return
+
+    def _reply_matches(self, data: bytes, body: bytes) -> bool:
+        if len(data) < 2 or data[0] != REPORT_ID:
+            return False
+        if data[1] == 0xFF and len(data) > 2 and data[2] == 0xAA:
+            return True
+        if data[1] != body[0]:
+            return False
+        # Responses echo command, subcommand and argument. Matching only 0x12
+        # accepted a battery reply as a profile reply and produced 1 DPI.
+        for index in range(1, min(len(body), 3)):
+            if len(data) <= index + 1 or data[index + 1] != body[index]:
+                return False
+        return True
+
+    def xfer(self, body: bytes, wait: float = 0.35) -> bytes:
+        self._drain()
+        packet = bytes([REPORT_ID]) + body + bytes(PACKET - 1 - len(body))
+        os.write(self.fd, packet)
+        deadline = time.monotonic() + wait
+        while time.monotonic() < deadline:
+            ready, _, _ = select.select([self.fd], [], [], 0.05)
+            if not ready:
+                continue
+            try:
+                data = os.read(self.fd, PACKET)
+            except BlockingIOError:
+                continue
+            if not self._reply_matches(data, body):
+                continue
+            if data[1] == 0xFF and data[2] == 0xAA:
+                raise RuntimeError(f"mouse rejected {body.hex()}")
+            return data
+        raise TimeoutError(f"no reply for {body.hex()}")
+
+    def save(self) -> None:
+        self.xfer(bytes([0x50, 0x03]))
+
+    def read_dpi(self) -> list[int]:
+        data = self.xfer(bytes([0x12, 0x04, 0x02]))
+        stages = []
+        for i in range(4):
+            raw = data[5 + i * 4] | (data[6 + i * 4] << 8)
+            stages.append(raw + 1)
+        return stages
+
+    def read_dpi_colors(self) -> list[tuple[int, int, int]]:
+        data = self.xfer(bytes([0x12, 0x04, 0x03]))
+        colors = []
+        for i in range(4):
+            off = 5 + i * 3
+            colors.append((data[off], data[off + 1], data[off + 2]))
+        return colors
+
+    def set_dpi_stage(self, stage: int, dpi: int, color: tuple[int, int, int] | None = None) -> None:
+        encoded = dpi - 1
+        body = bytes([0x51, 0x31, stage, 0x00, encoded & 0xFF, (encoded >> 8) & 0xFF])
+        if color is not None:
+            body += bytes(color)
+        self.xfer(body)
+
+    def set_active_stage(self, stage: int) -> None:
+        self.xfer(bytes([0x51, 0x31, 0x09, 0x00, stage + 1]))
+
+    def read_settings(self) -> dict[str, int]:
+        data = self.xfer(bytes([0x12, 0x04, 0x00]))
+        rate_raw = data[13] & 0x07
+        return {
+            "polling": POLLING_HZ[rate_raw] if rate_raw < len(POLLING_HZ) else rate_raw,
+            "dpi0": (data[5] | (data[6] << 8)) + 1,
+        }
+
+    def set_polling(self, hz: int) -> None:
+        self.xfer(bytes([0x51, 0x31, 0x04, 0x00, POLLING_HZ.index(hz)]))
+
+    def read_profile(self) -> bytes:
+        data = self.xfer(bytes([0x12, 0x00]))
+        if len(data) < 15 or data[1] != 0x12 or data[2] != 0x00:
+            raise RuntimeError(f"invalid profile reply {data[:8].hex()}")
+        dpi = (data[13] | (data[14] << 8)) + 1
+        if dpi < 100 or dpi > 65000:
+            raise RuntimeError(f"invalid profile dpi {dpi}")
+        return data
+
+    def read_battery(self) -> tuple[int, bool]:
+        data = self.xfer(bytes([0x12, 0x07]))
+        if len(data) < 11 or data[0] != REPORT_ID or data[1] != 0x12 or data[2] != 0x07:
+            raise RuntimeError(f"invalid battery reply {data[:8].hex()}")
+        percent = data[5]
+        # 0 % kam bisher nur aus einer fremden oder leeren Antwort, nicht vom vollen Akku.
+        if percent < 1 or percent > 100:
+            raise RuntimeError(f"invalid battery percent {percent}")
+        return percent, data[10] > 0
+
+    def read_bindings(self) -> list[int]:
+        codes: list[int] = []
+        for group in (0, 1):
+            data = self.xfer(bytes([0x12, 0x05, group]))
+            for i in range(8):
+                codes.append(data[5 + i * 2] | (data[6 + i * 2] << 8))
+        return codes
+
+    def set_binding(self, source: int, action: int) -> None:
+        self.xfer(
+            bytes(
+                [
+                    0x51,
+                    0x21,
+                    0x00,
+                    0x00,
+                    source & 0xFF,
+                    (source >> 8) & 0xFF,
+                    action & 0xFF,
+                    (action >> 8) & 0xFF,
+                ]
+            )
+        )
+
+    def set_rapidfire(self, left_ms: int = 25) -> None:
+        self.xfer(
+            bytes(
+                [
+                    0x51,
+                    0x22,
+                    0x00,
+                    0x00,
+                    left_ms & 0xFF,
+                    (left_ms >> 8) & 0xFF,
+                    0,
+                    0,
+                    0,
+                    0,
+                ]
+            )
+        )
+
+    def set_lighting(self, zone: int, mode: int, brightness: int, rgb: tuple[int, int, int], speed: int = 1) -> None:
+        self.xfer(bytes([0x51, 0x42, 0x00, 0x00, 0x00]))
+        self.xfer(
+            bytes(
+                [
+                    0x51,
+                    0x28,
+                    zone,
+                    0x00,
+                    mode,
+                    brightness,
+                    rgb[0],
+                    rgb[1],
+                    rgb[2],
+                    0x00,
+                    0x00,
+                    speed,
+                ]
+            )
+        )
+
+
+def cmd_status(mouse: Spatha) -> int:
+    dpi = mouse.read_dpi()
+    colors = mouse.read_dpi_colors()
+    settings = mouse.read_settings()
+    battery, charging = mouse.read_battery()
+    bindings = mouse.read_bindings()
+    profile = mouse.read_profile()
+    print(f"path: {mouse.path}")
+    print(f"dpi: {dpi}")
+    print(f"dpi colors: {colors}")
+    print(f"polling: {settings['polling']} Hz")
+    print(f"battery: {battery}% charging={charging}")
+    fw = profile[15:18]
+    if len(fw) == 3 and all(((b >> 4) <= 9 and (b & 0x0F) <= 9) for b in fw):
+        print(f"firmware: {fw[2]:x}.{fw[1]:02x}.{fw[0]:02x}")
+    print(f"profile raw: {profile[:20].hex()}")
+    labels = [
+        "L",
+        "R",
+        "M",
+        "DPI-",
+        "DPI+",
+        "DPI",
+        "WU",
+        "WD",
+        "Back",
+        "Fwd",
+        "Back2",
+        "Fwd2",
+        "Sniper",
+        "Mute",
+        "MB8",
+        "MB9",
+    ]
+    for label, code in zip(labels, bindings):
+        print(f"  {label:6} 0x{code:04X}")
+    return 0
+
+
+def apply_defaults(mouse: Spatha) -> None:
+    colors = mouse.read_dpi_colors()
+    for i, dpi in enumerate(DEFAULT_DPI):
+        mouse.set_dpi_stage(i, dpi, colors[i] if i < len(colors) else None)
+    mouse.set_active_stage(DEFAULT_ACTIVE)
+    mouse.set_polling(1000)
+    # MB6 is the native Zielfokus button. MB7-MB9 stay free.
+    # MB10/11 keep the G502 helpers, MB12 stays the DPI switch.
+    mouse.set_binding(BUTTONS["sniper"], ACTIONS["sniper"])
+    mouse.set_binding(BUTTONS["mute"], ACTIONS["disabled"])
+    mouse.set_binding(BUTTONS["mb8"], ACTIONS["disabled"])
+    mouse.set_binding(BUTTONS["mb9"], ACTIONS["disabled"])
+    for zone in (0, 1, 2):
+        try:
+            mouse.set_lighting(zone, 0x02, 80, (255, 0, 0), speed=1)
+        except (RuntimeError, TimeoutError) as exc:
+            print(f"lighting zone {zone} skipped ({exc})", flush=True)
+    mouse.save()
+
+
+def cmd_apply(mouse: Spatha) -> int:
+    apply_defaults(mouse)
+    time.sleep(0.2)
+    return cmd_status(mouse)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("status", "apply"))
+    args = parser.parse_args()
+    mouse = Spatha()
+    try:
+        if args.command == "status":
+            return cmd_status(mouse)
+        return cmd_apply(mouse)
+    finally:
+        mouse.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

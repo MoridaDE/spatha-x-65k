@@ -1,0 +1,12 @@
+[Unit]
+Description=Spatha X 65K local settings app
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/share/spatha-app/server.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

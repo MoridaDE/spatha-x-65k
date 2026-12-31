@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 186 72" width="100%" height="100%">
+<rect width="186" height="72" fill="#101010"/>
+<rect x="28" y="18" width="130" height="28" rx="10" fill="#1c1c1e" stroke="#6a6a70"/>
+<path d="M20 62 H166" stroke="#ff1929" stroke-width="3"/>
+<text x="93" y="38" text-anchor="middle" fill="#ddd" font-size="12" font-family="sans-serif">Abheben</text>
+</svg>

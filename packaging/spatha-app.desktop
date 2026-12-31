@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Spatha
+Comment=Einstellungen für die ASUS ROG Spatha X 65K
+Exec=spatha-open
+Icon=spatha-app
+Terminal=false
+Categories=Settings;HardwareSettings;
+StartupNotify=true
