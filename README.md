@@ -35,7 +35,7 @@ Gear Link is also a Chromium web app. This rebuild runs locally:
 - Every settings area is local: buttons, SpeedShift, performance, lighting,
   calibration, power, dock.
 - The tray shows the battery level. Left-click opens the app. Right-click opens
-  the menu with settings, refresh, close window, and quit.
+  the menu with settings, refresh, close window, choose browser, and quit.
 - A short DPI overlay appears when the DPI changes.
 - Macros and button helpers run locally on the machine.
 
