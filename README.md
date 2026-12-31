@@ -14,9 +14,10 @@ settings over HID and shows battery, DPI, and a Plasma tray menu.
 <summary>Deutsch (Kurzfassung)</summary>
 
 Nachbau für die Spatha X 65K unter Linux: lokale Einstellungsseite, Tray mit
-Rechtsklick-Menü, DPI-Anzeige, Browserwahl beim ersten Start. Gear Link von Asus
-ist offiziell nur für Windows und macOS gedacht. Vollständig KI-generiert
-(Cursor Agent), Feedback durch Morida.
+Rechtsklick-Menü, DPI-Anzeige, Browserwahl beim ersten Start, Sprache nach
+System mit Umschaltung in der App und im Tray. Gear Link von Asus ist offiziell
+nur für Windows und macOS gedacht. Vollständig KI-generiert (Cursor Agent),
+Feedback durch Morida.
 
 </details>
 
@@ -35,7 +36,13 @@ Gear Link is also a Chromium web app. This rebuild runs locally:
 - Every settings area is local: buttons, SpeedShift, performance, lighting,
   calibration, power, dock.
 - The tray shows the battery level. Left-click opens the app. Right-click opens
-  the menu with settings, refresh, close window, choose browser, and quit.
+  the menu with settings, refresh, close window, choose browser, language, and quit.
+- The interface follows the system language and can be changed in the app or the
+  tray menu. Built-in languages include German, English, French, Spanish,
+  Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Czech, Slovak,
+  Hungarian, Romanian, Swedish, Danish, Norwegian, Finnish, Turkish, Greek,
+  Japanese, Korean, Chinese, Arabic, Hebrew, Hindi, Indonesian, Vietnamese,
+  Thai, and several more European languages.
 - A short DPI overlay appears when the DPI changes.
 - Macros and button helpers run locally on the machine.
 
@@ -45,7 +52,8 @@ Gear Link is also a Chromium web app. This rebuild runs locally:
 - Local settings app: button assignment, performance, lighting, calibration, power, dock
 - Remaining-time estimate and battery level
 - Tray icon with the percentage on the symbol
-- Right-click menu: open settings, refresh now, close window, choose browser, quit
+- Right-click menu: open settings, refresh now, close window, choose browser, language, quit
+- Language follows the system and can be changed in the app or the tray menu
 - First launch asks which browser should open the settings
 - DPI overlay in the bottom-right corner
 - Local macros
@@ -89,12 +97,13 @@ The app is then at `http://127.0.0.1:8765/`.
 | Action | Result |
 |---|---|
 | Left-click the tray | Open settings |
-| Right-click the tray | Menu with settings, refresh, close window, choose browser, quit |
+| Right-click the tray | Menu with settings, refresh, close window, choose browser, language, quit |
 | DPI button on the mouse | Short DPI overlay |
 | `spatha-ctl` | Read settings on the command line |
 | `spatha-open --choose-browser` | Choose the browser again |
 
-Config: `~/.config/spatha-app/` (`macros.json`, `browser`, optional `pwa-id`).
+Config: `~/.config/spatha-app/` (`macros.json`, `browser`, `language`, optional `pwa-id`).
+`language` is `system` or a language id such as `de` or `en`.
 
 ## Screenshots
 
@@ -157,6 +166,7 @@ src/backend.py          HID status and settings for the local app
 src/server.py           local server on 127.0.0.1:8765
 src/tray.py             Plasma tray and right-click menu
 src/browser.py          browser detection, first-launch choice, and window close
+src/i18n.py             system language, stored choice, and string lookup
 src/spatha-open         opens the settings in the chosen browser
 src/spatha-ctl          HID tool
 src/spatha-hotkeys      button helpers and macros

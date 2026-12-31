@@ -8,13 +8,18 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    import i18n
+except ImportError:
+    i18n = None
+
 APP_URL = "http://127.0.0.1:8765/"
 CONFIG_DIR = Path.home() / ".config/spatha-app"
 BROWSER_FILE = CONFIG_DIR / "browser"
 PWA_ID_PATH = CONFIG_DIR / "pwa-id"
 PROFILE_ROOT = CONFIG_DIR / "browser-profiles"
 
-# id, label, binaries, kind
+# id, fallback label, binaries, kind
 CANDIDATES = (
     ("firefox-pwa", "Firefox (App-Fenster)", ("firefoxpwa",), "pwa"),
     ("firefox", "Firefox", ("firefox",), "firefox"),
@@ -26,6 +31,17 @@ CANDIDATES = (
     ("edge", "Microsoft Edge", ("microsoft-edge-stable", "microsoft-edge"), "chromium"),
     ("xdg", "Standardbrowser des Systems", ("xdg-open",), "xdg"),
 )
+LABEL_KEYS = {
+    "firefox-pwa": "browser_firefox_pwa",
+    "xdg": "browser_system",
+}
+
+
+def _label(ident: str, fallback: str) -> str:
+    key = LABEL_KEYS.get(ident)
+    if i18n is None or not key:
+        return fallback
+    return i18n.translate(key)
 
 
 def _which(names: tuple[str, ...]) -> str | None:
@@ -51,7 +67,7 @@ def available() -> list[dict]:
             continue
         if kind == "pwa" and not pwa_id():
             continue
-        found.append({"id": ident, "label": label, "binary": binary, "kind": kind})
+        found.append({"id": ident, "label": _label(ident, label), "binary": binary, "kind": kind})
     return found
 
 
@@ -101,7 +117,8 @@ def choose_browser(force: bool = False) -> dict | None:
     dialog.setWindowTitle("Spatha X 65K")
     dialog.resize(420, 360)
     layout = QVBoxLayout(dialog)
-    layout.addWidget(QLabel("Welchen Browser soll die Einstellungsseite öffnen?"))
+    prompt = i18n.translate("browser_prompt") if i18n is not None else "Welchen Browser soll die Einstellungsseite öffnen?"
+    layout.addWidget(QLabel(prompt))
     listing = QListWidget()
     selected = 0
     current_id = current["id"] if current else ""

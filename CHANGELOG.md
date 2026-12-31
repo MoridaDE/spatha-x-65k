@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.0 — 2026-12-31
+
+### Added
+- The settings app, tray menu, and browser dialog follow the system language.
+- The language can be changed in the app sidebar or the tray menu.
+- Built-in catalogs cover the common European and Asian interface languages,
+  including German, English, French, Spanish, Italian, and Chinese.
+
 ## v1.1.1 — 2026-12-31
 
 ### Changed

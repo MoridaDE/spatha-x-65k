@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
 sys.path.insert(0, str(ROOT))
 import backend  # noqa: E402
+import i18n  # noqa: E402
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -39,6 +40,9 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/macros":
             self._json(200, {"macros": backend.load_macros()})
             return
+        if path == "/api/language":
+            self._json(200, i18n.status_payload())
+            return
         if path == "/api/status":
             light = "light=1" in (urlparse(self.path).query or "")
             try:
@@ -59,7 +63,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
-        if path not in ("/api/apply", "/api/macros"):
+        if path not in ("/api/apply", "/api/macros", "/api/language"):
             self._json(404, {"error": "not found"})
             return
         length = int(self.headers.get("Content-Length", "0"))
@@ -68,6 +72,9 @@ class Handler(SimpleHTTPRequestHandler):
             payload = json.loads(raw.decode("utf-8") or "{}")
             if path == "/api/macros":
                 data = {"macros": backend.save_macros(payload)}
+            elif path == "/api/language":
+                i18n.write_choice(str(payload.get("choice") or "system"))
+                data = i18n.status_payload()
             else:
                 data = backend.apply_settings(payload)
         except Exception as exc:  # noqa: BLE001

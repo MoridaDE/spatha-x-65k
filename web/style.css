@@ -38,7 +38,9 @@ aside {
   background: transparent; border: 1px solid #444; color: var(--text); border-radius: 2px; cursor: pointer;
 }
 .icon-btn { padding: 0; }
-.adv-row, .toggle-row { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; padding: 4px 6px; }
+.adv-row, .toggle-row, .lang-row { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; padding: 4px 6px; gap: 8px; }
+.lang-row select { flex: 1; background: #141414; color: var(--text); border: 1px solid #333; border-radius: 2px; padding: 5px 6px; }
+html[dir="rtl"] aside { border-right: 0; border-left: 1px solid #1c1c1c; }
 .switch {
   width: 52px; height: 22px; border: 0; border-radius: 99px; background: #333; position: relative; cursor: pointer;
 }

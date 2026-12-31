@@ -10,60 +10,64 @@
 </head>
 <body>
   <aside>
-    <button class="burger" type="button" aria-label="Menü">☰</button>
+    <button class="burger" type="button" data-i18n-aria="menu" aria-label="Menü">☰</button>
     <div class="brand">
       <span class="rog">ROG</span>
       <strong>ROG SPATHA X 65K</strong>
     </div>
     <div class="batt">
-      <span id="batt-label">Akku —</span>
+      <span id="batt-label" data-i18n="battery_empty">Akku —</span>
       <i class="batt-ico" id="batt-ico"></i>
     </div>
     <div class="profile-row">
       <select id="profile"></select>
-      <button type="button" class="icon-btn" disabled title="Profil">+</button>
-      <button type="button" class="icon-btn" disabled title="Profiloptionen">···</button>
+      <button type="button" class="icon-btn" disabled data-i18n-title="profile" title="Profil">+</button>
+      <button type="button" class="icon-btn" disabled data-i18n-title="profile_options" title="Profiloptionen">···</button>
+    </div>
+    <div class="lang-row">
+      <label for="language" data-i18n="language">Sprache</label>
+      <select id="language"></select>
     </div>
     <div class="adv-row">
-      <span>Erweiterte Einstellungen</span>
+      <span data-i18n="advanced">Erweiterte Einstellungen</span>
       <button type="button" id="adv-toggle" class="switch on" aria-pressed="true"><em>ON</em></button>
     </div>
     <nav>
-      <div class="nav-title">Geräteeinstellungen</div>
-      <div class="nav-group"><i class="ico ico-mouse"></i>Tasten</div>
-      <button data-page="assign" class="sub"><i class="ico ico-assign"></i>Tastenzuweisung</button>
-      <button data-page="speed" class="sub"><i class="ico ico-speed"></i>SpeedShift-Einstellungen</button>
-      <button data-page="perf"><i class="ico ico-perf"></i>Leistung</button>
-      <button data-page="light"><i class="ico ico-light"></i>Beleuchtung</button>
-      <button data-page="calib"><i class="ico ico-calib"></i>Kalibrierung</button>
-      <button data-page="power"><i class="ico ico-power"></i>Energie</button>
-      <div class="nav-title">Profilübergreifend</div>
-      <button data-page="dock"><i class="ico ico-dock"></i>Dock &amp; Ladegerät</button>
+      <div class="nav-title" data-i18n="device_settings">Geräteeinstellungen</div>
+      <div class="nav-group"><i class="ico ico-mouse"></i><span data-i18n="buttons">Tasten</span></div>
+      <button data-page="assign" class="sub"><i class="ico ico-assign"></i><span data-i18n="nav_assign">Tastenzuweisung</span></button>
+      <button data-page="speed" class="sub"><i class="ico ico-speed"></i><span data-i18n="nav_speed">SpeedShift-Einstellungen</span></button>
+      <button data-page="perf"><i class="ico ico-perf"></i><span data-i18n="nav_perf">Leistung</span></button>
+      <button data-page="light"><i class="ico ico-light"></i><span data-i18n="nav_light">Beleuchtung</span></button>
+      <button data-page="calib"><i class="ico ico-calib"></i><span data-i18n="nav_calib">Kalibrierung</span></button>
+      <button data-page="power"><i class="ico ico-power"></i><span data-i18n="nav_power">Energie</span></button>
+      <div class="nav-title" data-i18n="cross_profile">Profilübergreifend</div>
+      <button data-page="dock"><i class="ico ico-dock"></i><span data-i18n="nav_dock">Dock &amp; Ladegerät</span></button>
     </nav>
     <div class="side-foot">
-      <span id="conn">lokal</span>
-      <span id="fw">Aktuelle Version: —</span>
+      <span id="conn" data-i18n="local">lokal</span>
+      <span id="fw">Firmware —</span>
     </div>
   </aside>
 
   <main>
     <header class="topbar">
       <h1 id="title">Tastenzuweisung</h1>
-      <button id="reload" type="button">Zurücksetzen</button>
+      <button id="reload" type="button" data-i18n="reset">Zurücksetzen</button>
     </header>
     <p id="banner" hidden></p>
 
     <section id="page-assign" class="page active">
       <div class="mouse-board" id="assign-board"></div>
-      <p class="board-hint">Wählen Sie diese Option, um die Ansichten und Einstellungen umzuschalten.</p>
+      <p class="board-hint" data-i18n="board_hint">Wählen Sie diese Option, um die Ansichten und Einstellungen umzuschalten.</p>
       <div class="assign-panels" id="assign-panels" hidden>
         <div class="fn-col">
-          <h2>Funktionen</h2>
+          <h2 data-i18n="functions">Funktionen</h2>
           <div id="fn-groups" class="fn-groups"></div>
         </div>
         <div class="fn-detail-col">
-          <h2>Einstellungen und Testen</h2>
-          <div id="fn-detail" class="fn-detail">Wählen Sie eine Maustaste aus, um deren Einstellungen zu bearbeiten.</div>
+          <h2 data-i18n="settings_test">Einstellungen und Testen</h2>
+          <div id="fn-detail" class="fn-detail" data-i18n="pick_button_edit">Wählen Sie eine Maustaste aus, um deren Einstellungen zu bearbeiten.</div>
         </div>
       </div>
     </section>
@@ -75,51 +79,51 @@
     <section id="page-perf" class="page perf">
       <div class="perf-left">
         <div class="tabs">
-          <button type="button" class="active" data-perf="sense">Empfindlichkeit</button>
-          <button type="button" data-perf="change">DPI-Änderungsanzeige</button>
+          <button type="button" class="active" data-perf="sense" data-i18n="sensitivity">Empfindlichkeit</button>
+          <button type="button" data-perf="change" data-i18n="dpi_change_tab">DPI-Änderungsanzeige</button>
         </div>
         <div id="perf-sense">
           <div id="dpi-cards" class="dpi-cards"></div>
-          <label class="slider-block">DPI X
+          <label class="slider-block"><span data-i18n="dpi_x">DPI X</span>
             <div class="slider-line"><input type="range" id="dpi-x" min="100" max="65000" step="1"><input type="number" id="dpi-x-num" min="100" max="65000"></div>
           </label>
-          <label class="slider-block">DPI Y
+          <label class="slider-block"><span data-i18n="dpi_y">DPI Y</span>
             <div class="slider-line"><input type="range" id="dpi-y" min="100" max="65000" step="1"><input type="number" id="dpi-y-num" min="100" max="65000"></div>
           </label>
-          <label class="check"><input type="checkbox" id="dpi-link" checked> X/Y koppeln</label>
+          <label class="check"><input type="checkbox" id="dpi-link" checked> <span data-i18n="link_xy">X/Y koppeln</span></label>
           <div class="block">
-            <h3>Winkelerfassung</h3>
+            <h3 data-i18n="angle_snap">Winkelerfassung</h3>
             <div class="choice">
-              <button type="button" id="snap-off"><span></span>Aus</button>
-              <button type="button" id="snap-on"><span></span>Ein</button>
+              <button type="button" id="snap-off"><span></span><span data-i18n="off">Aus</span></button>
+              <button type="button" id="snap-on"><span></span><span data-i18n="on">Ein</span></button>
             </div>
           </div>
-          <label class="field">Sensor-Leistungsprofil
-            <select id="sensor-profile" disabled><option>Leistung</option></select>
+          <label class="field"><span data-i18n="sensor_profile">Sensor-Leistungsprofil</span>
+            <select id="sensor-profile" disabled><option data-i18n="sensor_power">Leistung</option></select>
           </label>
-          <p class="hint">Wählen Sie Ihr bevorzugtes Sensor-Leistungsprofil. Die Option „Leistung“ bietet die höchste Abtastrate bei geringster Latenz, verringert jedoch die Akkulaufzeit.</p>
+          <p class="hint" data-i18n="sensor_hint">Wählen Sie Ihr bevorzugtes Sensor-Leistungsprofil. Die Option „Leistung“ bietet die höchste Abtastrate bei geringster Latenz, verringert jedoch die Akkulaufzeit.</p>
           <div class="block">
-            <h3>Abtastrate (Hz)</h3>
+            <h3 data-i18n="polling">Abtastrate (Hz)</h3>
             <input type="range" id="polling" min="0" max="3" step="1">
             <div class="ticks" id="polling-ticks"><span>125</span><span>250</span><span>500</span><span>1000</span></div>
           </div>
-          <label class="toggle-row">Bewegungssynchronisierung
+          <label class="toggle-row"><span data-i18n="motion_sync">Bewegungssynchronisierung</span>
             <button type="button" id="motion" class="switch"><em>OFF</em></button>
           </label>
           <div class="block">
-            <h3>Debounce-Verzögerung (ms)</h3>
+            <h3 data-i18n="debounce">Debounce-Verzögerung (ms)</h3>
             <input type="range" id="debounce" min="0" max="8" step="1">
             <div class="ticks" id="debounce-ticks"></div>
           </div>
         </div>
         <div id="perf-change" hidden>
-          <p>Die aktive Stufe wird auf der Maus umgeschaltet. Die Farben entsprechen den DPI-Stufen.</p>
+          <p data-i18n="dpi_change_hint">Die aktive Stufe wird auf der Maus umgeschaltet. Die Farben entsprechen den DPI-Stufen.</p>
           <div id="dpi-legend" class="dpi-legend"></div>
         </div>
       </div>
       <div class="perf-right">
-        <h3>Winkelabstimmung</h3>
-        <p>Wählen Sie Ihren bevorzugten Winkel.</p>
+        <h3 data-i18n="angle_tune">Winkelabstimmung</h3>
+        <p data-i18n="angle_pick">Wählen Sie Ihren bevorzugten Winkel.</p>
         <div class="angle-wrap">
           <div class="angle-arc"></div>
           <i class="angle-ray left"></i>
@@ -129,19 +133,19 @@
           <span class="angle-mark mid">0</span>
           <span class="angle-mark right">30</span>
           <img src="/img/mouse-light.svg" alt="">
-          <div class="angle-read"><span>Winkel</span><strong id="angle-val">0</strong></div>
+          <div class="angle-read"><span data-i18n="angle">Winkel</span><strong id="angle-val">0</strong></div>
         </div>
         <input type="range" id="angle" min="-30" max="30" step="1">
-        <p>Aktuelle Winkeleinstellung: <strong id="angle-now">0°</strong></p>
-        <h3>Winkelversatzkalibrierung</h3>
-        <p class="hint">Es werden Abweichungen in Ihrem natürlichen Griff erkannt, und ein Korrekturwert für ein perfekt horizontales Tracking wird angewendet.</p>
-        <button type="button" class="ghost" disabled>Start</button>
+        <p id="angle-now">Aktuelle Winkeleinstellung: 0°</p>
+        <h3 data-i18n="angle_cal">Winkelversatzkalibrierung</h3>
+        <p class="hint" data-i18n="angle_cal_hint">Es werden Abweichungen in Ihrem natürlichen Griff erkannt, und ein Korrekturwert für ein perfekt horizontales Tracking wird angewendet.</p>
+        <button type="button" class="ghost" disabled data-i18n="start">Start</button>
       </div>
     </section>
 
     <section id="page-light" class="page">
       <div class="light-stage">
-        <button type="button" class="zone-call left" data-zonepick="2"><span>Seite</span></button>
+        <button type="button" class="zone-call left" data-zonepick="2"><span data-i18n="zone_side">Seite</span></button>
         <div class="light-mouse">
           <img src="/img/mouse-light.svg" alt="Spatha">
           <i class="glow glow-wheel" id="glow-wheel"></i>
@@ -149,32 +153,32 @@
           <i class="glow glow-side" id="glow-side"></i>
         </div>
         <div class="zone-stack">
-          <button type="button" class="zone-call" data-zonepick="1">Scrollrad</button>
-          <button type="button" class="zone-call" data-zonepick="0">ROG Logo</button>
+          <button type="button" class="zone-call" data-zonepick="1" data-i18n="zone_wheel">Scrollrad</button>
+          <button type="button" class="zone-call" data-zonepick="0" data-i18n="zone_logo">ROG Logo</button>
         </div>
       </div>
       <div class="light-panels">
         <div>
           <div class="tabs">
-            <button type="button" class="active" data-lighttab="one">Einzelbereich</button>
-            <button type="button" data-lighttab="multi">Multibereich</button>
+            <button type="button" class="active" data-lighttab="one" data-i18n="single_zone">Einzelbereich</button>
+            <button type="button" data-lighttab="multi" data-i18n="multi_zone">Multibereich</button>
           </div>
           <div id="effect-list" class="effect-list"></div>
           <div id="partition-box" class="partition-box" hidden>
-            <div class="partition"><i></i><span>Partition</span></div>
+            <div class="partition"><i></i><span data-i18n="partition">Partition</span></div>
           </div>
         </div>
         <div>
           <p id="light-effect-name">Farbwechsel</p>
-          <label class="field" id="effect-select-row" hidden>Lichteffekt
+          <label class="field" id="effect-select-row" hidden><span data-i18n="light_effect">Lichteffekt</span>
             <select id="light-effect-select"></select>
           </label>
-          <p class="hint" id="effect-modify">Effekt modifizieren</p>
-          <label class="field" id="color-row">Farbe <input type="color" id="light-color" value="#ff0000"></label>
-          <label class="slider-block">LED-Helligkeit
+          <p class="hint" id="effect-modify" data-i18n="modify_effect">Effekt modifizieren</p>
+          <label class="field" id="color-row"><span data-i18n="color">Farbe</span> <input type="color" id="light-color" value="#ff0000"></label>
+          <label class="slider-block"><span data-i18n="led_brightness">LED-Helligkeit</span>
             <div class="slider-line"><input type="range" id="brightness" min="0" max="100"><span id="brightness-val">80%</span></div>
           </label>
-          <label class="slider-block" id="speed-row">Effektgeschwindigkeit
+          <label class="slider-block" id="speed-row"><span data-i18n="effect_speed">Effektgeschwindigkeit</span>
             <div class="slider-line"><input type="range" id="light-speed" min="1" max="9"><span id="speed-val">1</span></div>
           </label>
         </div>
@@ -183,108 +187,108 @@
 
     <section id="page-calib" class="page calib">
       <div>
-        <h2>Kalibrierung</h2>
-        <p class="subhead">Voreingestellte Oberflächen</p>
-        <label class="radio"><input type="radio" name="calmode" id="cal-preset" checked> Voreingestellte Oberflächen</label>
+        <h2 data-i18n="calib_title">Kalibrierung</h2>
+        <p class="subhead" data-i18n="preset_surfaces">Voreingestellte Oberflächen</p>
+        <label class="radio"><input type="radio" name="calmode" id="cal-preset" checked> <span data-i18n="preset_surfaces">Voreingestellte Oberflächen</span></label>
         <div class="pad-grid" id="pad-grid"></div>
-        <h3>Tracking auf Glasoberflächen</h3>
+        <h3 data-i18n="glass_track">Tracking auf Glasoberflächen</h3>
         <div class="choice">
-          <label class="radio"><input type="radio" name="glass" id="glass-off"> Aus</label>
-          <label class="radio"><input type="radio" name="glass" id="glass-on"> Dynamisch</label>
+          <label class="radio"><input type="radio" name="glass" id="glass-off"> <span data-i18n="off">Aus</span></label>
+          <label class="radio"><input type="radio" name="glass" id="glass-on"> <span data-i18n="dynamic">Dynamisch</span></label>
         </div>
       </div>
       <div>
         <div class="calib-head">
-          <h3>Anpassen</h3>
-          <button type="button" class="ghost" id="calib-reset">Zurücksetzen</button>
+          <h3 data-i18n="adjust">Anpassen</h3>
+          <button type="button" class="ghost" id="calib-reset" data-i18n="reset">Zurücksetzen</button>
         </div>
-        <label class="radio"><input type="radio" name="lodmode" id="lod-asym"> Asymmetrischer Cut-Off</label>
-        <p class="hint">Stimmen Sie den Abhebe- und Aufsetzabstand fein ab, um Ihrem Spielstil beim Zielen zu entsprechen.</p>
+        <label class="radio"><input type="radio" name="lodmode" id="lod-asym"> <span data-i18n="asym_cutoff">Asymmetrischer Cut-Off</span></label>
+        <p class="hint" data-i18n="asym_hint">Stimmen Sie den Abhebe- und Aufsetzabstand fein ab, um Ihrem Spielstil beim Zielen zu entsprechen.</p>
         <div class="lift-card">
           <div class="lift-col">
-            <span>Abheben</span>
-            <img src="/img/calib-lift.svg" alt="Abheben">
-            <label>Abstand <input type="range" id="lift-dist" min="1" max="3" step="1"><strong id="lift-val">1</strong></label>
+            <span data-i18n="lift">Abheben</span>
+            <img src="/img/calib-lift.svg" data-i18n-alt="lift" alt="Abheben">
+            <label><span data-i18n="distance">Abstand</span> <input type="range" id="lift-dist" min="1" max="3" step="1"><strong id="lift-val">1</strong></label>
           </div>
           <div class="lift-col">
-            <span>Aufsetzen</span>
-            <img src="/img/calib-drop.svg" alt="Aufsetzen">
-            <label>Abstand <input type="range" id="drop-dist" min="1" max="3" step="1"><strong id="drop-val">1</strong></label>
+            <span data-i18n="drop">Aufsetzen</span>
+            <img src="/img/calib-drop.svg" data-i18n-alt="drop" alt="Aufsetzen">
+            <label><span data-i18n="distance">Abstand</span> <input type="range" id="drop-dist" min="1" max="3" step="1"><strong id="drop-val">1</strong></label>
           </div>
         </div>
-        <label class="radio"><input type="radio" name="lodmode" id="lod-manual"> Manuelle Kalibrierung</label>
+        <label class="radio"><input type="radio" name="lodmode" id="lod-manual"> <span data-i18n="manual_calib">Manuelle Kalibrierung</span></label>
         <div class="manual-art">
-          <img src="/img/calib-manual-a.svg" alt="Manuelle Kalibrierung">
+          <img src="/img/calib-manual-a.svg" data-i18n-alt="manual_calib" alt="Manuelle Kalibrierung">
           <span>1 mm</span>
         </div>
-        <p class="hint">Klicken Sie auf „Start“, um die Kalibrierung durchzuführen. Bewegen Sie die Maus über Ihren üblichen Tracking-Bereich, um die Oberflächenerkennung und Tracking-Stabilität zu optimieren.</p>
-        <button type="button" class="ghost" id="calib-start">Start</button>
-        <label class="slider-block">Kalibrierter Abhebeabstand
+        <p class="hint" data-i18n="manual_hint">Klicken Sie auf „Start“, um die Kalibrierung durchzuführen. Bewegen Sie die Maus über Ihren üblichen Tracking-Bereich, um die Oberflächenerkennung und Tracking-Stabilität zu optimieren.</p>
+        <button type="button" class="ghost" id="calib-start" data-i18n="start">Start</button>
+        <label class="slider-block"><span data-i18n="calibrated_lod">Kalibrierter Abhebeabstand</span>
           <input type="range" id="liftoff" min="0" max="2" step="1">
-          <div class="ticks"><span>Niedrig</span><span>Mittel</span><span>Hoch</span></div>
+          <div class="ticks"><span data-i18n="low">Niedrig</span><span data-i18n="medium">Mittel</span><span data-i18n="high">Hoch</span></div>
         </label>
       </div>
     </section>
 
     <section id="page-power" class="page power">
-      <h2>Energiesparoptionen bei kabelloser Nutzung:</h2>
-      <p class="subhead">Batteriestatus (in Prozent)</p>
+      <h2 data-i18n="power_wireless">Energiesparoptionen bei kabelloser Nutzung:</h2>
+      <p class="subhead" data-i18n="battery_status">Batteriestatus (in Prozent)</p>
       <div class="batt-meter"><i id="power-bar"></i></div>
       <div class="batt-pct" id="power-batt">—</div>
-      <p class="subhead">Akkustand <span class="help" title="Die Akkulaufzeit wird basierend auf Ihrem aktuellen Akkustand und der Nutzung berechnet. Die tatsächlichen Ergebnisse können je nach Lichteffekten, Abtastrate, Verbindungsmodus und Ihrer Nutzung des Geräts variieren.">?</span></p>
+      <p class="subhead"><span data-i18n="battery_level">Akkustand</span> <span class="help" data-i18n-title="battery_help" title="Die Akkulaufzeit wird basierend auf Ihrem aktuellen Akkustand und der Nutzung berechnet. Die tatsächlichen Ergebnisse können je nach Lichteffekten, Abtastrate, Verbindungsmodus und Ihrer Nutzung des Geräts variieren.">?</span></p>
       <p class="hint" id="power-charge">Geschätzte verbleibende Zeit: -- - -- Stunden</p>
       <div class="power-block">
-        <h3>Energiesparmodus</h3>
+        <h3 data-i18n="power_save">Energiesparmodus</h3>
         <div class="power-row">
           <div>
-            <strong>Blinkende LED</strong>
-            <p>Warnung über die Beleuchtung, wenn der Batteriestatus folgenden Wert erreicht.</p>
+            <strong data-i18n="blink_led">Blinkende LED</strong>
+            <p data-i18n="blink_hint">Warnung über die Beleuchtung, wenn der Batteriestatus folgenden Wert erreicht.</p>
           </div>
           <select id="low-battery"></select>
         </div>
         <div class="power-row">
           <div>
-            <strong>Erweiterter Energiesparmodus</strong>
-            <p>Das Aktivieren dieser Option kann die Leistung der Maus verringern.</p>
+            <strong data-i18n="smart_save">Erweiterter Energiesparmodus</strong>
+            <p data-i18n="smart_hint">Das Aktivieren dieser Option kann die Leistung der Maus verringern.</p>
           </div>
           <button type="button" id="smart-battery" class="switch"><em>OFF</em></button>
         </div>
         <div class="block" id="smart-polling-block">
-          <h3>Abfragerate (Hz)</h3>
+          <h3 data-i18n="poll_rate">Abfragerate (Hz)</h3>
           <input type="range" id="smart-polling" min="0" max="3" step="1" disabled>
           <div class="ticks"><span>125</span><span>250</span><span>500</span><span>1000</span></div>
         </div>
       </div>
       <div class="power-block">
-        <h3>Motion Dim</h3>
+        <h3 data-i18n="motion_dim">Motion Dim</h3>
         <div class="power-row">
           <div>
-            <p>Die Beleuchtung wird automatisch in allen Bereichen gedimmt, wenn Sie Ihre Maus bewegen. Die Helligkeit wird auf einen voreingestellten Prozentwert der aktuellen Einstellung jedes Bereichs reduziert und kehrt dann zu ihrem ursprünglichen Wert zurück, sobald Sie aufhören, die Maus zu bewegen.</p>
+            <p data-i18n="motion_dim_hint">Die Beleuchtung wird automatisch in allen Bereichen gedimmt, wenn Sie Ihre Maus bewegen. Die Helligkeit wird auf einen voreingestellten Prozentwert der aktuellen Einstellung jedes Bereichs reduziert und kehrt dann zu ihrem ursprünglichen Wert zurück, sobald Sie aufhören, die Maus zu bewegen.</p>
           </div>
           <select id="motion-dim"></select>
         </div>
       </div>
       <div class="power-block">
-        <h3>Inaktivitätsmodus</h3>
+        <h3 data-i18n="idle_mode">Inaktivitätsmodus</h3>
         <div class="power-row">
           <div>
-            <strong>Wechseln in den Energiesparmodus nach einer Leerlaufzeit von:</strong>
+            <strong data-i18n="idle_hint">Wechseln in den Energiesparmodus nach einer Leerlaufzeit von:</strong>
           </div>
           <select id="power-off"></select>
         </div>
         <div class="power-row">
           <div>
-            <strong>Lichteffekt bei voller Aufladung</strong>
-            <p>Die LED leuchtet grün, wenn der Akku vollständig aufgeladen ist.</p>
+            <strong data-i18n="full_charge">Lichteffekt bei voller Aufladung</strong>
+            <p data-i18n="full_charge_hint">Die LED leuchtet grün, wenn der Akku vollständig aufgeladen ist.</p>
           </div>
           <button type="button" id="full-charge" class="switch"><em>OFF</em></button>
         </div>
       </div>
       <div class="power-block">
-        <h3>Ladebeleuchtung</h3>
+        <h3 data-i18n="charge_light">Ladebeleuchtung</h3>
         <div class="power-row">
           <div>
-            <p>Passen Sie die Beleuchtung der Maus an, während sie am Dock lädt.</p>
+            <p data-i18n="charge_light_hint">Passen Sie die Beleuchtung der Maus an, während sie am Dock lädt.</p>
           </div>
           <select id="charge-light"></select>
         </div>
@@ -292,29 +296,29 @@
     </section>
 
     <section id="page-dock" class="page dock">
-      <h2>Wireless-Empfänger/Ladestation</h2>
-      <p class="subhead">LED-Statusanzeige</p>
+      <h2 data-i18n="dock_title">Wireless-Empfänger/Ladestation</h2>
+      <p class="subhead" data-i18n="led_status">LED-Statusanzeige</p>
       <div class="dock-art">
-        <img src="/img/dock-front.svg" alt="Dock vorne">
-        <img src="/img/dock-back.svg" alt="Dock hinten">
+        <img src="/img/dock-front.svg" data-i18n-alt="dock_front" alt="Dock vorne">
+        <img src="/img/dock-back.svg" data-i18n-alt="dock_back" alt="Dock hinten">
       </div>
-      <p>Die LED-Anzeige wird über die FN-Taste auf der Rückseite der Dockingstation umgeschaltet. Drücken Sie die Taste auf der Rückseite der Dockingstation, um vorübergehend Ihre „Ausgelöstes Display“-Einstellungen anzuzeigen. Nach einigen Sekunden kehrt die LED-Anzeige automatisch in ihren Standardzustand zurück.</p>
+      <p data-i18n="dock_hint">Die LED-Anzeige wird über die FN-Taste auf der Rückseite der Dockingstation umgeschaltet. Drücken Sie die Taste auf der Rückseite der Dockingstation, um vorübergehend Ihre „Ausgelöstes Display“-Einstellungen anzuzeigen. Nach einigen Sekunden kehrt die LED-Anzeige automatisch in ihren Standardzustand zurück.</p>
       <div class="dock-opts">
-        <label>Persistentes Display
+        <label><span data-i18n="persistent">Persistentes Display</span>
           <select id="dock-persistent"></select>
         </label>
-        <label>Ausgelöstes Display
+        <label><span data-i18n="triggered">Ausgelöstes Display</span>
           <select id="dock-triggered"></select>
         </label>
       </div>
-      <p class="hint">Intelligente Signalerkennung (nur für den RF 2.4GHz-Modus)</p>
-      <p class="hint">Das Funksignal wird ständig analysiert, um Ihnen zu helfen, die stabilste Verbindung zu finden.</p>
+      <p class="hint" data-i18n="signal_smart">Intelligente Signalerkennung (nur für den RF 2.4GHz-Modus)</p>
+      <p class="hint" data-i18n="signal_scan">Das Funksignal wird ständig analysiert, um Ihnen zu helfen, die stabilste Verbindung zu finden.</p>
       <div class="signal" id="signal-meter">
         <div class="signal-labels">
-          <span data-signal="poor">Schwach</span>
-          <span data-signal="average">Mittel</span>
-          <span data-signal="good">Gut</span>
-          <span data-signal="excellent">Hervorragend</span>
+          <span data-signal="poor" data-i18n="weak">Schwach</span>
+          <span data-signal="average" data-i18n="average">Mittel</span>
+          <span data-signal="good" data-i18n="good">Gut</span>
+          <span data-signal="excellent" data-i18n="excellent">Hervorragend</span>
         </div>
         <i></i>
         <div class="signal-dots" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
@@ -326,16 +330,17 @@
 
   <div class="modal" id="speed-modal" hidden>
     <div class="modal-card">
-      <h2>SpeedShift-Zuweisung</h2>
+      <h2 data-i18n="speed_assign">SpeedShift-Zuweisung</h2>
       <div class="mouse-board compact" id="speed-modal-board"></div>
-      <p>Klicken Sie auf die Taste, um Ihr SpeedShift zuzuweisen. Die ursprüngliche Funktion wird ersetzt.</p>
+      <p data-i18n="speed_hint">Klicken Sie auf die Taste, um Ihr SpeedShift zuzuweisen. Die ursprüngliche Funktion wird ersetzt.</p>
       <div class="modal-actions">
-        <button type="button" id="speed-ok">Übernehmen</button>
-        <button type="button" id="speed-cancel">Abbrechen</button>
+        <button type="button" id="speed-ok" data-i18n="apply">Übernehmen</button>
+        <button type="button" id="speed-cancel" data-i18n="cancel">Abbrechen</button>
       </div>
     </div>
   </div>
 
+  <script src="/i18n.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -13,8 +13,15 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+SHARE = Path.home() / ".local/share/spatha-app"
+for _path in (HERE, SHARE):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
+
+import i18n  # noqa: E402
 from PyQt6.QtCore import QTimer, Qt
-from PyQt6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPixmap
+from PyQt6.QtGui import QAction, QActionGroup, QColor, QFont, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon, QWidget
 
 APP_URL = "http://127.0.0.1:8765/api/status?light=1"
@@ -137,15 +144,19 @@ class TrayApp(QWidget):
         # collected and Plasma then shows an empty right-click menu.
         self.status = QAction("Spatha: …", self.menu)
         self.status.setEnabled(False)
-        self.open_action = QAction("Einstellungen öffnen", self.menu)
+        self.open_action = QAction("", self.menu)
         self.open_action.triggered.connect(launch_app)
-        self.refresh_action = QAction("Jetzt aktualisieren", self.menu)
+        self.refresh_action = QAction("", self.menu)
         self.refresh_action.triggered.connect(self.refresh)
-        self.close_action = QAction("Fenster schließen", self.menu)
+        self.close_action = QAction("", self.menu)
         self.close_action.triggered.connect(close_settings)
-        self.browser_action = QAction("Browser wählen", self.menu)
+        self.browser_action = QAction("", self.menu)
         self.browser_action.triggered.connect(choose_browser)
-        self.quit_action = QAction("Beenden", self.menu)
+        self.lang_menu = QMenu(self.menu)
+        self.lang_group = QActionGroup(self.lang_menu)
+        self.lang_group.setExclusive(True)
+        self.lang_actions: dict[str, QAction] = {}
+        self.quit_action = QAction("", self.menu)
         # triggered passes a bool. quit_app must keep its default and close the window.
         self.quit_action.triggered.connect(lambda _checked=False: self.quit_app())
         self.menu.addAction(self.status)
@@ -154,8 +165,11 @@ class TrayApp(QWidget):
         self.menu.addAction(self.refresh_action)
         self.menu.addAction(self.close_action)
         self.menu.addAction(self.browser_action)
+        self.menu.addMenu(self.lang_menu)
         self.menu.addSeparator()
         self.menu.addAction(self.quit_action)
+        self._build_language_menu()
+        self._apply_language()
         # Plasma draws this menu itself. A second dialog made the first
         # right-click open a large window and the next click only the tray menu.
         self.tray.setContextMenu(self.menu)
@@ -168,6 +182,40 @@ class TrayApp(QWidget):
         self.timer.timeout.connect(self.refresh)
         self.timer.start()
         QTimer.singleShot(0, self.refresh)
+
+    def _build_language_menu(self) -> None:
+        self.lang_menu.clear()
+        self.lang_actions.clear()
+        for action in list(self.lang_group.actions()):
+            self.lang_group.removeAction(action)
+        choices = [("system", i18n.translate("language_system"))]
+        choices.extend((item["id"], item["name"]) for item in i18n.languages())
+        for ident, label in choices:
+            action = QAction(label, self.lang_menu)
+            action.setCheckable(True)
+            action.setData(ident)
+            action.triggered.connect(lambda _checked=False, value=ident: self._set_language(value))
+            self.lang_group.addAction(action)
+            self.lang_menu.addAction(action)
+            self.lang_actions[ident] = action
+
+    def _set_language(self, choice: str) -> None:
+        i18n.write_choice(choice)
+        self._apply_language()
+
+    def _apply_language(self) -> None:
+        choice = i18n.read_choice()
+        self.open_action.setText(i18n.translate("tray_open"))
+        self.refresh_action.setText(i18n.translate("tray_refresh"))
+        self.close_action.setText(i18n.translate("tray_close"))
+        self.browser_action.setText(i18n.translate("tray_browser"))
+        self.quit_action.setText(i18n.translate("tray_quit"))
+        self.lang_menu.setTitle(i18n.translate("tray_language"))
+        system = self.lang_actions.get("system")
+        if system is not None:
+            system.setText(i18n.translate("language_system"))
+        for ident, action in self.lang_actions.items():
+            action.setChecked(ident == choice)
 
     def _activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
         if reason in (
@@ -208,14 +256,15 @@ class TrayApp(QWidget):
                 self._shown_percent = percent
         elif self._shown_percent is not None:
             percent = self._shown_percent
+        self._apply_language()
         if not connected:
-            text = "Spatha: nicht verbunden"
+            text = "Spatha: " + i18n.translate("tray_disconnected")
         else:
-            parts = ["Spatha: verbunden"]
+            parts = ["Spatha: " + i18n.translate("tray_connected")]
             if percent is not None:
                 parts.append(f"{percent} %")
             if charging:
-                parts.append("lädt")
+                parts.append(i18n.translate("tray_charging"))
             if dpi:
                 parts.append(f"{dpi} DPI")
             text = " · ".join(parts)
@@ -223,7 +272,7 @@ class TrayApp(QWidget):
         self.tray.setToolTip(text)
         self.tray.setIcon(percent_icon(percent if isinstance(percent, int) else None, connected, charging))
         if connected and isinstance(percent, int) and not charging and percent <= NOTIFY_LEVEL and not self._warned:
-            self.tray.showMessage("Spatha X 65K", f"Akku bei {percent} %", QSystemTrayIcon.MessageIcon.Warning, 8000)
+            self.tray.showMessage("Spatha X 65K", i18n.translate("tray_battery_warn", pct=percent), QSystemTrayIcon.MessageIcon.Warning, 8000)
             self._warned = True
         if charging or (isinstance(percent, int) and percent > NOTIFY_LEVEL):
             self._warned = False
