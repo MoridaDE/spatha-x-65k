@@ -74,6 +74,16 @@ def launch_app() -> None:
 
 
 def close_settings() -> None:
+    share = Path.home() / ".local/share/spatha-app"
+    if str(share) not in sys.path:
+        sys.path.insert(0, str(share))
+    try:
+        import browser
+    except ImportError:
+        browser = None
+    if browser is not None:
+        browser.close_windows()
+        return
     try:
         pwa_id = PWA_ID_PATH.read_text(encoding="utf-8").strip()
     except OSError:
@@ -85,6 +95,14 @@ def close_settings() -> None:
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         check=False,
+    )
+
+
+def choose_browser() -> None:
+    subprocess.Popen(
+        [str(Path.home() / ".local/bin/spatha-open"), "--choose-browser"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
 
 
@@ -125,6 +143,8 @@ class TrayApp(QWidget):
         self.refresh_action.triggered.connect(self.refresh)
         self.close_action = QAction("Fenster schließen", self.menu)
         self.close_action.triggered.connect(close_settings)
+        self.browser_action = QAction("Browser wählen", self.menu)
+        self.browser_action.triggered.connect(choose_browser)
         self.quit_action = QAction("Beenden", self.menu)
         # triggered passes a bool. quit_app must keep its default and close the window.
         self.quit_action.triggered.connect(lambda _checked=False: self.quit_app())
@@ -133,6 +153,7 @@ class TrayApp(QWidget):
         self.menu.addAction(self.open_action)
         self.menu.addAction(self.refresh_action)
         self.menu.addAction(self.close_action)
+        self.menu.addAction(self.browser_action)
         self.menu.addSeparator()
         self.menu.addAction(self.quit_action)
         # Plasma draws this menu itself. A second dialog made the first

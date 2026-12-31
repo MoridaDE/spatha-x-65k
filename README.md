@@ -14,8 +14,9 @@ settings over HID and shows battery, DPI, and a Plasma tray menu.
 <summary>Deutsch (Kurzfassung)</summary>
 
 Nachbau für die Spatha X 65K unter Linux: lokale Einstellungsseite, Tray mit
-Rechtsklick-Menü, DPI-Anzeige. Gear Link von Asus ist offiziell nur für Windows
-und macOS gedacht. Vollständig KI-generiert (Cursor Agent), Feedback durch Morida.
+Rechtsklick-Menü, DPI-Anzeige, Browserwahl beim ersten Start. Gear Link von Asus
+ist offiziell nur für Windows und macOS gedacht. Vollständig KI-generiert
+(Cursor Agent), Feedback durch Morida.
 
 </details>
 
@@ -28,8 +29,9 @@ Companion is a Windows `setup.exe`. The Spatha X 65K product page lists Windows
 
 Gear Link is also a Chromium web app. This rebuild runs locally:
 
-- Settings live at `http://127.0.0.1:8765/` and open in Firefox, as a Firefox
-  PWA, or in another browser.
+- Settings live at `http://127.0.0.1:8765/`. The first launch asks which
+  browser to use, including Firefox, Chromium, Chrome, Brave, Opera, Vivaldi,
+  Edge, or the system default.
 - Every settings area is local: buttons, SpeedShift, performance, lighting,
   calibration, power, dock.
 - The tray shows the battery level. Left-click opens the app. Right-click opens
@@ -43,7 +45,8 @@ Gear Link is also a Chromium web app. This rebuild runs locally:
 - Local settings app: button assignment, performance, lighting, calibration, power, dock
 - Remaining-time estimate and battery level
 - Tray icon with the percentage on the symbol
-- Right-click menu: open settings, refresh now, close window, quit
+- Right-click menu: open settings, refresh now, close window, choose browser, quit
+- First launch asks which browser should open the settings
 - DPI overlay in the bottom-right corner
 - Local macros
 - systemd user services, desktop launchers, udev rule
@@ -53,8 +56,8 @@ Gear Link is also a Chromium web app. This rebuild runs locally:
 - Linux with KDE Plasma / a StatusNotifier host
 - Python 3.11+, PyQt6, python-evdev
 - For the DPI overlay: Qt 6 QML and KDE LayerShell
-- Firefox; optional `firefoxpwa` for the app window
-- `curl` for the launcher helper
+- A browser: Firefox, Chromium, Chrome, Brave, Opera, Vivaldi, Edge, or the
+  system default. Optional `firefoxpwa` for a Firefox app window.
 - udev `uaccess` for hidraw and the mouse events (see `packaging/`)
 
 ## Installation
@@ -75,6 +78,10 @@ systemctl --user status spatha-app.service spatha-battery-tray.service
 spatha-open
 ```
 
+The first `spatha-open` asks which browser to use and stores the choice in
+`~/.config/spatha-app/browser`. Change it later from the tray menu or with
+`spatha-open --choose-browser`.
+
 The app is then at `http://127.0.0.1:8765/`.
 
 ## Usage
@@ -82,13 +89,62 @@ The app is then at `http://127.0.0.1:8765/`.
 | Action | Result |
 |---|---|
 | Left-click the tray | Open settings |
-| Right-click the tray | Menu with settings, refresh, close window, quit |
+| Right-click the tray | Menu with settings, refresh, close window, choose browser, quit |
 | DPI button on the mouse | Short DPI overlay |
 | `spatha-ctl` | Read settings on the command line |
+| `spatha-open --choose-browser` | Choose the browser again |
 
-Config: `~/.config/spatha-app/` (`macros.json`, optional `pwa-id`).
+Config: `~/.config/spatha-app/` (`macros.json`, `browser`, optional `pwa-id`).
 
-## Images
+## Screenshots
+
+Tray icon with the battery percentage:
+
+![Tray icon](docs/screenshots/tray-panel.png)
+
+Right-click menu:
+
+![Tray menu](docs/screenshots/tray-menu.png)
+
+Browser choice on first launch:
+
+![Browser choice](docs/screenshots/browser.png)
+
+DPI overlay:
+
+![DPI overlay](docs/screenshots/dpi.png)
+
+Button assignment, top view:
+
+![Button assignment](docs/screenshots/assign.png)
+
+Button assignment, side view:
+
+![Side buttons](docs/screenshots/assign-side.png)
+
+SpeedShift:
+
+![SpeedShift](docs/screenshots/speed.png)
+
+Performance:
+
+![Performance](docs/screenshots/performance.png)
+
+Lighting:
+
+![Lighting](docs/screenshots/lighting.png)
+
+Calibration:
+
+![Calibration](docs/screenshots/calibration.png)
+
+Power:
+
+![Power](docs/screenshots/power.png)
+
+Dock:
+
+![Dock](docs/screenshots/dock.png)
 
 The public files contain original schematic drawings for the mouse, dock,
 calibration, and pad picker. ASUS / Gear Link product photos and graphics are
@@ -101,11 +157,14 @@ drawings.
 src/backend.py          HID status and settings for the local app
 src/server.py           local server on 127.0.0.1:8765
 src/tray.py             Plasma tray and right-click menu
+src/browser.py          browser detection, first-launch choice, and window close
+src/spatha-open         opens the settings in the chosen browser
 src/spatha-ctl          HID tool
 src/spatha-hotkeys      button helpers and macros
 src/spatha-dpi-osd      DPI overlay
 src/osd.qml             overlay for the DPI display
 web/                    local UI
+docs/screenshots/       tray, browser choice, and settings pages
 packaging/              udev, systemd --user, .desktop
 install.sh
 ```

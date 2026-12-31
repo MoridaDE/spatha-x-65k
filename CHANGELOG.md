@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.0 — 2026-12-31
+
+### Added
+- First launch asks which browser should open the settings. The tray menu and
+  `spatha-open --choose-browser` can change that later.
+- README screenshots of the tray, browser choice, DPI overlay, and settings pages.
+
 ## v1.0.1 — 2026-12-31
 
 ### Changed
