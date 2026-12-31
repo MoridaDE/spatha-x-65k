@@ -38,11 +38,11 @@ Gear Link is also a Chromium web app. This rebuild runs locally:
 - The tray shows the battery level. Left-click opens the app. Right-click opens
   the menu with settings, refresh, close window, choose browser, language, and quit.
 - The interface follows the system language and can be changed in the app or the
-  tray menu. Built-in languages include German, English, French, Spanish,
-  Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Czech, Slovak,
-  Hungarian, Romanian, Swedish, Danish, Norwegian, Finnish, Turkish, Greek,
-  Japanese, Korean, Chinese, Arabic, Hebrew, Hindi, Indonesian, Vietnamese,
-  Thai, and several more European languages.
+  tray menu. The interface is available in languages such as German, English,
+  French, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian,
+  Czech, Slovak, Hungarian, Romanian, Swedish, Danish, Norwegian, Finnish,
+  Turkish, Greek, Japanese, Korean, Chinese, Arabic, Hebrew, Hindi,
+  Indonesian, Vietnamese, Thai, and several more European languages.
 - A short DPI overlay appears when the DPI changes.
 - Macros and button helpers run locally on the machine.
 
