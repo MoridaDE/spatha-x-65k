@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+if command -v udevadm >/dev/null 2>&1; then
+  udevadm control --reload-rules || true
+  udevadm trigger || true
+fi
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --global enable spatha-app.service spatha-battery-tray.service \
+    spatha-hotkeys.service spatha-dpi-osd.service >/dev/null 2>&1 || true
+fi
+echo "Unplug and plug the mouse back in, then log in again or run:"
+echo "  systemctl --user enable --now spatha-app.service spatha-battery-tray.service spatha-hotkeys.service spatha-dpi-osd.service"
+exit 0

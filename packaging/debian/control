@@ -1,0 +1,11 @@
+Package: spatha-x-65k
+Version: 1.3.0
+Architecture: all
+Maintainer: MoridaDE <MoridaDE@users.noreply.github.com>
+Depends: python3, python3-pyqt6, python3-pyqt6.qtqml, python3-evdev, qml6-module-qtquick, qml6-module-org-kde-layershell
+Section: utils
+Priority: optional
+Homepage: https://github.com/MoridaDE/spatha-x-65k
+Description: Local Linux settings app for the ASUS ROG Spatha X 65K
+ Local HID settings, battery tray, DPI overlay, and button helpers
+ for the ASUS ROG Spatha X 65K on Linux with KDE Plasma.

@@ -9,8 +9,14 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-ROOT = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import paths  # noqa: E402
+
+ROOT = paths.share_dir()
 WEB = ROOT / "web"
+if not WEB.is_dir():
+    WEB = HERE.parent / "web"
 sys.path.insert(0, str(ROOT))
 import backend  # noqa: E402
 import i18n  # noqa: E402

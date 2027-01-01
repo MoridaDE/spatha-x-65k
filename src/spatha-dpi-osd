@@ -11,11 +11,24 @@ from PyQt6.QtCore import QObject, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtQml import QQmlApplicationEngine
 
-sys.path.insert(0, str(Path.home() / ".local/bin"))
 from importlib.machinery import SourceFileLoader
 
-spatha_ctl = SourceFileLoader("spatha_ctl", str(Path.home() / ".local/bin/spatha-ctl")).load_module()
-QML_PATH = Path.home() / ".local/share/spatha-dpi-osd/osd.qml"
+HERE = Path(__file__).resolve().parent
+for _path in (
+    HERE,
+    HERE.parent / "src",
+    HERE.parent / "share" / "spatha-app",
+    Path("/usr/share/spatha-app"),
+    Path.home() / ".local/share/spatha-app",
+):
+    if (_path / "paths.py").exists() and str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
+        break
+
+import paths  # noqa: E402
+
+spatha_ctl = SourceFileLoader("spatha_ctl", str(paths.ctl_path())).load_module()
+QML_PATH = paths.qml_path()
 SHIFT_FLAG = Path.home() / ".cache/spatha-shift"
 
 

@@ -10,7 +10,9 @@ from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from typing import Any
 
-spatha_ctl = SourceFileLoader("spatha_ctl", str(Path.home() / ".local/bin/spatha-ctl")).load_module()
+import paths
+
+spatha_ctl = SourceFileLoader("spatha_ctl", str(paths.ctl_path())).load_module()
 
 DPI_MIN = 100
 DPI_MAX = 65000

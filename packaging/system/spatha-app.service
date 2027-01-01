@@ -1,0 +1,12 @@
+[Unit]
+Description=Spatha X 65K local settings app
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/spatha-app
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

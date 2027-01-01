@@ -15,9 +15,10 @@ settings over HID and shows battery, DPI, and a Plasma tray menu.
 
 Nachbau für die Spatha X 65K unter Linux: lokale Einstellungsseite, Tray mit
 Rechtsklick-Menü, DPI-Anzeige, Browserwahl beim ersten Start, Sprache nach
-System mit Umschaltung in der App und im Tray. Gear Link von Asus ist offiziell
-nur für Windows und macOS gedacht. Vollständig KI-generiert (Cursor Agent),
-Feedback durch Morida.
+System mit Umschaltung in der App und im Tray. Version 1.3.0 bringt Pakete
+für Shelly/CachyOS, Debian, RPM und ein AUR-Rezept. Gear Link von Asus ist
+offiziell nur für Windows und macOS gedacht. Vollständig KI-generiert
+(Cursor Agent), Feedback durch Morida.
 
 </details>
 
@@ -69,6 +70,50 @@ Gear Link is also a Chromium web app. This rebuild runs locally:
 - udev `uaccess` for hidraw and the mouse events (see `packaging/`)
 
 ## Installation
+
+Ready-made packages are on the
+[v1.3.0 release](https://github.com/MoridaDE/spatha-x-65k/releases/tag/v1.3.0).
+The packages install the udev rule and enable the user services. Unplug and
+plug the mouse back in after the first package install.
+
+### CachyOS / Arch, including Shelly
+
+```bash
+shelly install standard ./spatha-x-65k-1.3.0-1-any.pkg.tar.zst
+# or: sudo pacman -U ./spatha-x-65k-1.3.0-1-any.pkg.tar.zst
+```
+
+Build the same package from a checkout:
+
+```bash
+cd packaging/arch
+makepkg -si
+# or: shelly build --install
+```
+
+### AUR
+
+The AUR recipe is `packaging/aur/PKGBUILD`. After the package is on the AUR:
+
+```bash
+shelly install aur spatha-x-65k
+```
+
+Until then, build the recipe from the release assets or from this repository.
+
+### Debian / Ubuntu
+
+```bash
+sudo apt install ./spatha-x-65k_1.3.0_all.deb
+```
+
+### Fedora / RPM
+
+```bash
+sudo dnf install ./spatha-x-65k-1.3.0-1.*.rpm
+```
+
+### From source
 
 ```bash
 git clone https://github.com/MoridaDE/spatha-x-65k.git
@@ -167,6 +212,7 @@ src/server.py           local server on 127.0.0.1:8765
 src/tray.py             Plasma tray and right-click menu
 src/browser.py          browser detection, first-launch choice, and window close
 src/i18n.py             system language, stored choice, and string lookup
+src/paths.py            user and system install locations
 src/spatha-open         opens the settings in the chosen browser
 src/spatha-ctl          HID tool
 src/spatha-hotkeys      button helpers and macros
@@ -174,7 +220,7 @@ src/spatha-dpi-osd      DPI overlay
 src/osd.qml             overlay for the DPI display
 web/                    local UI
 docs/screenshots/       tray, browser choice, and settings pages
-packaging/              udev, systemd --user, .desktop
+packaging/              udev, systemd --user, .desktop, Arch, AUR, Debian, RPM
 install.sh
 ```
 

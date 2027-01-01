@@ -14,14 +14,24 @@ _CACHE: dict | None = None
 
 def locales_path() -> Path:
     here = Path(__file__).resolve().parent
+    share = here
+    try:
+        import paths
+
+        share = paths.share_dir()
+    except ImportError:
+        pass
     for path in (
         here / "web" / "locales.json",
+        share / "web" / "locales.json",
         here.parent / "web" / "locales.json",
         Path.home() / ".local/share/spatha-app/web/locales.json",
+        Path("/usr/share/spatha-app/web/locales.json"),
+        Path("/usr/local/share/spatha-app/web/locales.json"),
     ):
         if path.exists():
             return path
-    return here.parent / "web" / "locales.json"
+    return share / "web" / "locales.json"
 
 
 def load_catalog() -> dict:

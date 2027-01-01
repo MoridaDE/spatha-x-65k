@@ -14,10 +14,12 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SHARE = Path.home() / ".local/share/spatha-app"
-for _path in (HERE, SHARE):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import paths  # noqa: E402
+
+SHARE = paths.add_share_to_path()
 
 import i18n  # noqa: E402
 from PyQt6.QtCore import QTimer, Qt
@@ -36,7 +38,7 @@ def read_status() -> dict:
         with urllib.request.urlopen(APP_URL, timeout=1.5) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
-        sys.path.insert(0, str(Path.home() / ".local/share/spatha-app"))
+        sys.path.insert(0, str(SHARE))
         import backend
 
         return backend.light_status()
@@ -74,14 +76,14 @@ def percent_icon(pct: int | None, connected: bool, charging: bool) -> QIcon:
 
 def launch_app() -> None:
     subprocess.Popen(
-        [str(Path.home() / ".local/bin/spatha-open")],
+        [str(paths.open_path())],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
 
 
 def close_settings() -> None:
-    share = Path.home() / ".local/share/spatha-app"
+    share = SHARE
     if str(share) not in sys.path:
         sys.path.insert(0, str(share))
     try:
@@ -107,7 +109,7 @@ def close_settings() -> None:
 
 def choose_browser() -> None:
     subprocess.Popen(
-        [str(Path.home() / ".local/bin/spatha-open"), "--choose-browser"],
+        [str(paths.open_path()), "--choose-browser"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )

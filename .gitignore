@@ -5,3 +5,13 @@ __pycache__/
 venv/
 .env
 .DS_Store
+dist/
+packaging/arch/pkg/
+packaging/arch/src/
+packaging/aur/pkg/
+packaging/aur/src/
+packaging/rpm/rpmbuild/
+*.pkg.tar.zst
+*.pkg.tar.xz
+*.deb
+*.rpm

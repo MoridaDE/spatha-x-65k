@@ -12,7 +12,21 @@ from pathlib import Path
 
 from evdev import InputDevice, UInput, ecodes, list_devices
 
-spatha_ctl = SourceFileLoader("spatha_ctl", str(Path.home() / ".local/bin/spatha-ctl")).load_module()
+HERE = Path(__file__).resolve().parent
+for _path in (
+    HERE,
+    HERE.parent / "src",
+    HERE.parent / "share" / "spatha-app",
+    Path("/usr/share/spatha-app"),
+    Path.home() / ".local/share/spatha-app",
+):
+    if (_path / "paths.py").exists() and str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
+        break
+
+import paths  # noqa: E402
+
+spatha_ctl = SourceFileLoader("spatha_ctl", str(paths.ctl_path())).load_module()
 
 MOUSE_NAME = "ROG SPATHA X 65K"
 SHIFT_KEY = ecodes.KEY_F20

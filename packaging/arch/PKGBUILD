@@ -1,0 +1,23 @@
+# Maintainer: MoridaDE <MoridaDE@users.noreply.github.com>
+pkgname=spatha-x-65k
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Local Linux settings app for the ASUS ROG Spatha X 65K"
+arch=('any')
+url="https://github.com/MoridaDE/spatha-x-65k"
+license=('MIT')
+depends=('python' 'python-pyqt6' 'python-evdev' 'qt6-declarative' 'layer-shell-qt')
+optdepends=(
+  'firefox: open the settings in Firefox'
+  'firefoxpwa: open the settings in a Firefox app window'
+  'chromium: open the settings in Chromium'
+)
+install=spatha-x-65k.install
+source=()
+sha256sums=()
+
+package() {
+  local root
+  root="$(realpath "$startdir/../..")"
+  DESTDIR="$pkgdir" PREFIX=/usr "$root/packaging/install-prefix.sh"
+}

@@ -10,11 +10,23 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-SHARE = Path.home() / ".local/share/spatha-app"
 HERE = Path(__file__).resolve().parent
-for path in (SHARE, HERE):
-    if str(path) not in sys.path:
+for path in (
+    HERE,
+    HERE.parent / "src",
+    HERE.parent / "share" / "spatha-app",
+    Path("/usr/share/spatha-app"),
+    Path.home() / ".local/share/spatha-app",
+):
+    if (path / "paths.py").exists() and str(path) not in sys.path:
         sys.path.insert(0, str(path))
+        break
+
+import paths  # noqa: E402
+
+SHARE = paths.add_share_to_path()
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 
 import browser  # noqa: E402
 

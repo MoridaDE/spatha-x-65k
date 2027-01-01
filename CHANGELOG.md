@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.3.0 — 2027-01-01
+
+### Added
+- Installable packages: an Arch / CachyOS package for Shelly and pacman,
+  a Debian `.deb`, an RPM, and an AUR recipe.
+- The programs find their files in both the user install and `/usr`.
+
 ## v1.2.0 — 2026-12-31
 
 ### Added
