@@ -14,7 +14,7 @@ optdepends=(
 )
 install=spatha-x-65k.install
 source=("$pkgname-$pkgver.tar.gz::https://github.com/MoridaDE/spatha-x-65k/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('3266283a62e1f6a820a23ce6125cc4a362993dee2c6bd15860e3fbe79fd6c340')
 
 package() {
   DESTDIR="$pkgdir" PREFIX=/usr "$srcdir/$pkgname-$pkgver/packaging/install-prefix.sh"
